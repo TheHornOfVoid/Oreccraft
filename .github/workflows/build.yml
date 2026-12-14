@@ -13,8 +13,27 @@ jobs:
         with:
           gradle-version: 9.2.1
       - run: unzip -o orecraft.zip -d mod
-      - run: gradle build
+      - name: Add mirror
         working-directory: mod
+        run: |
+          cat > settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  maven { url = 'https://maven.fabricmc.net/' }
+                  maven { url = 'https://maven-central.storage-download.googleapis.com/maven2/' }
+                  gradlePluginPortal()
+              }
+          }
+          rootProject.name = 'orecraft'
+          EOF
+      - name: Build
+        working-directory: mod
+        run: |
+          for i in 1 2 3; do
+            gradle build && exit 0
+            sleep 90
+          done
+          exit 1
       - uses: actions/upload-artifact@v4
         with:
           name: orecraft-jar
